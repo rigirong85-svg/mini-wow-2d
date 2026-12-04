@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#cfe0f5" />
+    <title>미니 월드 2D</title>
+  </head>
+  <body data-faction="neutral">
+    <!-- 진영별 배경 (겹쳐 두고 투명도로 부드럽게 바꿉니다) -->
+    <div class="bg bg-neutral"></div>
+    <div class="bg bg-alliance"></div>
+    <div class="bg bg-horde"></div>
+
+    <main id="app">
+      <!-- 캐릭터 선택 -->
+      <section id="screen-select" class="screen" hidden>
+        <h1>캐릭터 선택</h1>
+        <div class="select-layout">
+          <ul id="slots" class="slots"></ul>
+          <div class="stage">
+            <canvas id="select-canvas" width="288" height="384"></canvas>
+            <div id="select-info" class="stage-info"></div>
+            <div class="stage-actions">
+              <button id="btn-enter" class="primary big">월드 입장</button>
+              <button id="btn-delete" class="danger">삭제</button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-new" class="ghost">＋ 새 캐릭터 만들기</button>
+      </section>
+
+      <!-- 캐릭터 생성 -->
+      <section id="screen-create" class="screen" hidden>
+        <h1>캐릭터 만들기</h1>
+        <div class="create-layout">
+          <div class="create-form">
+            <h2>1. 진영을 고르세요</h2>
+            <div class="factions">
+              <button class="faction-card" data-faction="alliance" aria-pressed="true">
+                <span class="icon">🛡️</span>
+                <b>얼라이언스</b>
+                <span class="race">종족: 인간</span>
+                <span class="desc">정의와 질서를 중시하는 왕국의 수호자들</span>
+              </button>
+              <button class="faction-card" data-faction="horde" aria-pressed="false">
+                <span class="icon">🪓</span>
+                <b>호드</b>
+                <span class="race">종족: 오크</span>
+                <span class="desc">강인한 전사들이 이끄는 자유로운 부족 연합</span>
+              </button>
+            </div>
+
+            <h2>2. 이름을 정하세요</h2>
+            <div class="name-row">
+              <input id="name" type="text" maxlength="10" placeholder="2~10자 (한글·영문·숫자)" autocomplete="off" spellcheck="false" />
+              <button id="btn-random" class="ghost" title="이름 추천">🎲</button>
+            </div>
+            <p id="name-msg" class="msg"></p>
+
+            <div class="create-actions">
+              <button id="btn-create" class="primary big" disabled>캐릭터 생성</button>
+              <button id="btn-back" class="ghost">← 돌아가기</button>
+            </div>
+          </div>
+
+          <div class="stage">
+            <canvas id="create-canvas" width="288" height="384"></canvas>
+            <div id="create-info" class="stage-info"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 인트로 영상 -->
+    <section id="screen-intro" class="fullscreen" hidden>
+      <canvas id="intro-canvas"></canvas>
+      <div id="intro-title" class="intro-title"></div>
+      <div class="intro-sub">
+        <div id="intro-speaker" class="speaker"></div>
+        <div id="intro-text" class="line"></div>
+      </div>
+      <button id="btn-skip" class="skip">건너뛰기 ▶▶</button>
+    </section>
+
+    <!-- 2D 게임 화면 -->
+    <section id="screen-play" class="fullscreen" hidden>
+      <canvas id="play-canvas"></canvas>
+
+      <div class="hud hud-tl">
+        <div id="hp-frame" class="pframe">
+          <div class="pname"><b id="hud-name"></b><span id="hud-lv"></span></div>
+          <div class="bar hp" id="hp-bar"><i></i><em id="hp-txt"></em></div>
+          <div class="bar mp" id="mp-bar"><i></i><em id="mp-txt"></em></div>
+          <div class="bar xp" id="xp-bar"><i></i></div>
+        </div>
+        <div id="tframe" class="tframe" hidden>
+          <div class="tname" id="t-name"></div>
+          <div class="bar hp small" id="t-bar"><i></i></div>
+        </div>
+        <ul id="hud-log" class="log"></ul>
+      </div>
+
+      <div class="hud hud-tr">
+        <canvas id="minimap" width="112" height="80"></canvas>
+        <div class="row">
+          <span class="gold">🪙 <b id="gold">0</b></span>
+          <button id="btn-menu" class="menu" aria-label="메뉴">☰</button>
+        </div>
+        <div class="quest">
+          <div id="quest-text"></div>
+          <div id="quest-prog"></div>
+        </div>
+      </div>
+
+      <div id="hint" class="hint" hidden></div>
+      <div id="toast" class="toast" hidden></div>
+      <div id="joy" class="joy" hidden><div id="joy-knob" class="knob"></div></div>
+
+      <div class="hud hud-bottom"><div id="skillbar" class="skillbar"></div></div>
+
+      <div id="pause" class="pause" hidden>
+        <div class="box">
+          <h2>일시정지</h2>
+          <button id="btn-resume" class="primary big">계속하기</button>
+          <button id="btn-replay">인트로 다시 보기</button>
+          <button id="btn-exit">캐릭터 선택으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 세로 화면 경고: 게임/인트로 중에는 가로 모드를 강제합니다 -->
+    <div id="rotate" class="rotate">
+      <div class="phone">📱</div>
+      <h2>가로 화면으로 돌려주세요</h2>
+      <p>이 게임은 <b>가로 화면</b>에 최적화되어 있어요.<br />폰을 옆으로 돌리면 계속할 수 있어요.</p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
